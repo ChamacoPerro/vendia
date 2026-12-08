@@ -1,0 +1,41 @@
+{
+  "name": "vendia-platform",
+  "version": "1.0.0",
+  "description": "VendIA: Sistema de Gestión de Ventas Multiplataforma con SOA, Nube e Inteligencia Artificial",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "dev": "node scripts/start-all.js",
+    "dev:gateway": "npm run dev --workspace=backend/api-gateway",
+    "dev:usuarios": "npm run dev --workspace=backend/ms-usuarios",
+    "dev:productos": "npm run dev --workspace=backend/ms-productos",
+    "dev:ventas": "npm run dev --workspace=backend/ms-ventas",
+    "dev:web": "npm run dev --workspace=frontend/client-web",
+    "start:all": "node scripts/start-all.js",
+    "test:all": "node scripts/test-all.js"
+  },
+  "workspaces": [
+    "backend/api-gateway",
+    "backend/ms-usuarios",
+    "backend/ms-productos",
+    "backend/ms-ventas",
+    "frontend/client-web"
+  ],
+  "keywords": [
+    "soa",
+    "microservices",
+    "fastapi",
+    "express",
+    "react",
+    "flutter",
+    "gemini-ai",
+    "vendia"
+  ],
+  "author": "Kenneth Moran Gomez",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "mongoose": "^9.13.0",
+    "pg": "^8.23.1"
+  }
+}

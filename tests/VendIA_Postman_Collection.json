@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "VendIA API - Colección Oficial de Pruebas (AWOS UPP)",
+    "_postman_id": "8f765432-1234-4567-89ab-cdef01234567",
+    "description": "Colección completa de pruebas para todos los casos de uso (CU1 a CU7) y las 15 Historias de Usuario de VendIA.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api", "type": "string" },
+    { "key": "tokenAdmin", "value": "", "type": "string" },
+    { "key": "tokenVendedor", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación (CU1 / HU-01)",
+      "item": [
+        {
+          "name": "Login Administrador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin@vendia.mx\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Vendedor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"vendedor@vendia.mx\",\n  \"password\": \"Vendedor123!\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Catálogo de Productos (CU2 / HU-04 / HU-05)",
+      "item": [
+        {
+          "name": "Listar Catálogo (200+ Productos)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenVendedor}}" }],
+            "url": { "raw": "{{baseUrl}}/productos?limit=50", "host": ["{{baseUrl}}"], "path": ["productos"], "query": [{ "key": "limit", "value": "50" }] }
+          }
+        },
+        {
+          "name": "Crear Producto (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"POSTMAN-001\",\n  \"nombre\": \"Producto de Prueba Postman\",\n  \"descripcion\": \"Prueba unitaria de alta\",\n  \"precio\": 45.50,\n  \"stock\": 50,\n  \"stock_minimo\": 10,\n  \"categoria_id\": 1\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/productos", "host": ["{{baseUrl}}"], "path": ["productos"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Seguridad RBAC (CU3 / HU-02 / HU-03)",
+      "item": [
+        {
+          "name": "Vendedor intenta ver usuarios -> DEBE DAR 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenVendedor}}" }],
+            "url": { "raw": "{{baseUrl}}/usuarios", "host": ["{{baseUrl}}"], "path": ["usuarios"] }
+          }
+        },
+        {
+          "name": "Admin consulta lista de usuarios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/usuarios", "host": ["{{baseUrl}}"], "path": ["usuarios"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Ventas e Inventario (CU4 / HU-06 / HU-07 / HU-08)",
+      "item": [
+        {
+          "name": "Registrar Venta Exitosa (Descuento Atómico)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenVendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": 20,\n      \"sku\": \"ABA-020\",\n      \"nombre\": \"Café Tostado y Molido Legal 400g\",\n      \"cantidad\": 1,\n      \"precioUnitario\": 72.00\n    }\n  ],\n  \"moneda\": \"MXN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ventas", "host": ["{{baseUrl}}"], "path": ["ventas"] }
+          }
+        },
+        {
+          "name": "Rechazar Venta sin Stock (No permite negativos)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenVendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": 20,\n      \"sku\": \"ABA-020\",\n      \"nombre\": \"Café Tostado y Molido Legal 400g\",\n      \"cantidad\": 99999,\n      \"precioUnitario\": 72.00\n    }\n  ],\n  \"moneda\": \"MXN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ventas", "host": ["{{baseUrl}}"], "path": ["ventas"] }
+          }
+        },
+        {
+          "name": "Tasas de Divisas (Frankfurter API)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenVendedor}}" }],
+            "url": { "raw": "{{baseUrl}}/divisas/tasas", "host": ["{{baseUrl}}"], "path": ["divisas", "tasas"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Reportes y Clima (CU5 / HU-10 / HU-14)",
+      "item": [
+        {
+          "name": "Reporte Analítico General",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/reportes/analitico", "host": ["{{baseUrl}}"], "path": ["reportes", "analitico"] }
+          }
+        },
+        {
+          "name": "Clima Sucursal (Open-Meteo REST)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/reportes/clima", "host": ["{{baseUrl}}"], "path": ["reportes", "clima"] }
+          }
+        },
+        {
+          "name": "Descargar PDF Institucional (ReportLab)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/reportes/ventas/pdf", "host": ["{{baseUrl}}"], "path": ["reportes", "ventas", "pdf"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Agentes de Inteligencia Artificial (CU6 / CU7 / HU-11 a HU-13)",
+      "item": [
+        {
+          "name": "Asistente Virtual (Chat con Function Calling)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenVendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mensaje\": \"¿Cuántos cuadernos profesionales quedan y cuánto cuestan?\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ia/chat", "host": ["{{baseUrl}}"], "path": ["ia", "chat"] }
+          }
+        },
+        {
+          "name": "Agente Predictivo de Demanda a 4 Semanas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/ia/prediccion-demanda", "host": ["{{baseUrl}}"], "path": ["ia", "prediccion-demanda"] }
+          }
+        },
+        {
+          "name": "Resumen Ejecutivo de Negocio por IA",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/ia/resumen-ejecutivo", "host": ["{{baseUrl}}"], "path": ["ia", "resumen-ejecutivo"] }
+          }
+        }
+      ]
+    }
+  ]
+}

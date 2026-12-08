@@ -1,0 +1,176 @@
+@startuml VendIA_Diagrama_de_Clases_UML
+title VendIA — Diagrama de Clases UML por Paquetes (Servidor y Cliente)
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "Servidor :: Backend SOA (backend/ + database/)" {
+
+  class ApiGateway <<Gateway>> {
+    - JWT_SECRET : String
+    - generalLimiter : RateLimit
+    - serviceUrls : Map<String, URL>
+    --
+    + authenticateToken(req, res, next)
+    + authorizeRoles(...roles)
+    + forwardRequest(baseUrl, prefix)
+    + healthCheckAll() : JSON
+    __archivo: backend/api-gateway/src/app.js__
+  }
+
+  class User <<Mongoose Schema>> {
+    - _id : ObjectId
+    - nombre : String
+    - correo : String
+    - passwordHash : String
+    - rolId : ObjectId
+    - rolNombre : Enum
+    - activo : Boolean
+    --
+    + login(correo, password) : JWT
+    + createUsuario(data) : User
+    + softDelete(id) : Boolean
+    __archivo: backend/ms-usuarios/src/models/User.js__
+  }
+
+  class Role <<Mongoose Schema>> {
+    - _id : ObjectId
+    - nombre : Enum
+    - descripcion : String
+    - permisos : String[]
+    --
+    + getRoles() : Role[]
+    + hasPermission(perm) : Boolean
+    __archivo: backend/ms-usuarios/src/models/Role.js__
+  }
+
+  class Product <<PostgreSQL Entity>> {
+    - id : int <<PK>>
+    - sku : String <<UNIQUE>>
+    - nombre : String
+    - precio : Numeric(10,2)
+    - stock : Numeric
+    - stock_minimo : Numeric
+    - unidad_medida : Enum('pzas','kg','L')
+    - categoria_id : int <<FK>>
+    - proveedor_id : int <<FK>>
+    --
+    + getProductos(filtros) : Page
+    + descontarInventario(items, ref)
+    + compensarInventario(items, ref)
+    + getMovimientos(producto_id)
+    __archivo: backend/ms-productos/src/controllers/productController.js__
+  }
+
+  class Sale <<Mongoose Schema>> {
+    - folio : String
+    - vendedorId : String
+    - vendedorNombre : String
+    - fecha : Date
+    - total : Number
+    - tipoCambioUSD : Number
+    - totalUSD : Number
+    - estado : Enum
+    --
+    + crearVenta(items, moneda) : Sale
+    + getVentas(filtros) : Page
+    + getExchangeRates() : FXRates
+    __archivo: backend/ms-ventas/src/models/Sale.js__
+  }
+
+  class SaleItem <<Embedded Subdocument>> {
+    - productoId : Number
+    - sku : String
+    - nombre : String
+    - cantidad : Number
+    - unidadMedida : Enum('pzas','kg','L')
+    - precioUnitario : Number
+    - subtotal : Number
+    __archivo: backend/ms-ventas/src/models/Sale.js__
+  }
+
+  class CognitiveAI <<Service RAG>> {
+    - GEMINI_API_KEY : String
+    - catalogoCache : Cache
+    --
+    + procesarChatRAG(mensaje, historial)
+    + normalizarFoneticaEs(str) : String
+    + extraerProductosRelacionados()
+    + calculate_demand_and_patterns()
+    + generate_executive_summary()
+    __archivo: backend/ms-ia/server.js & predictive_service.py__
+  }
+
+  class ReportService <<FastAPI Service>> {
+    - OPEN_METEO_URL : String
+    --
+    + generate_sales_pdf(ventas, clima)
+    + generate_sales_excel(ventas, productos)
+    + get_live_weather()
+    __archivo: backend/ms-reportes/main.py__
+  }
+
+  User "*" --> "1" Role : rolId
+  Sale "1" *-- "1..*" SaleItem : items[]
+  Sale ..> Product : descontar / compensar (Saga)
+  ApiGateway ..> User : /api/auth, /api/usuarios
+  ApiGateway ..> Product : /api/productos
+  ApiGateway ..> Sale : /api/ventas
+  ApiGateway ..> CognitiveAI : /api/ia/*
+  ApiGateway ..> ReportService : /api/reportes/*
+  CognitiveAI ..> Product : grounding catalogo
+  CognitiveAI ..> ReportService : clima & metricas
+}
+
+package "Cliente :: Multiplataforma (frontend/client-web + client-mobile)" {
+
+  class AuthManager <<Context / Provider>> {
+    - user : User
+    - token : String
+    - loading : Boolean
+    --
+    + login(correo, password)
+    + logout()
+    + isTokenValid(token) : Boolean
+    + hasRole(...roles) : Boolean
+    __archivo: client-web/src/context/AuthContext.jsx & auth_provider.dart__
+  }
+
+  class ApiClient <<HTTP Service>> {
+    - baseUrl : String
+    - timeout : Number
+    --
+    + interceptRequestJWT()
+    + handleResponse401_403()
+    + ia_chat(mensaje, historial)
+    + ventas_create(data)
+    __archivo: client-web/src/services/api.js & api_service.dart__
+  }
+
+  class PosController <<UI Controller>> {
+    - cart : CartItem[]
+    - moneda : Enum('MXN','USD','EUR')
+    --
+    + addToCart(prod)
+    + updateQuantity(id, decimalQty)
+    + handleCheckout()
+    __archivo: client-web/src/pages/PosPage.jsx & cart_provider.dart__
+  }
+
+  class ChatAssistantWidget <<UI Component>> {
+    - messages : ChatMessage[]
+    - loading : Boolean
+    --
+    + handleSend(mensaje)
+    + handleAddToCart(prod)
+    __archivo: client-web/src/components/ChatAssistant.jsx & chat_assistant_screen.dart__
+  }
+
+  AuthManager "1" --> "1" ApiClient : inyecta JWT
+  PosController ..> ApiClient : consume REST
+  ChatAssistantWidget ..> ApiClient : POST /api/ia/chat
+  ChatAssistantWidget ..> PosController : vendia:add-to-cart
+}
+
+ApiClient ..> ApiGateway : HTTPS / REST + Bearer JWT
+@enduml

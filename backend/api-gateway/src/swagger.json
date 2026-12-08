@@ -1,0 +1,137 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "VendIA - API Gateway Central",
+    "version": "1.0.0",
+    "description": "Punto de entrada único para el ecosistema SOA de VendIA. Gestiona autenticación JWT, autorización RBAC (Administrador, Vendedor, Consultor), orquestación y balanceo hacia los microservicios.",
+    "contact": {
+      "name": "Kenneth Morán Gómez - AWOS UPP"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Servidor de desarrollo local"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Introduce el token JWT obtenido en /api/auth/login"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Verificar salud del Gateway y los 5 microservicios",
+        "responses": {
+          "200": { "description": "Todos los servicios en línea" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Iniciar sesión (CU1 / HU-01)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "correo": { "type": "string", "example": "admin@vendia.mx" },
+                  "password": { "type": "string", "example": "Admin123!" }
+                },
+                "required": ["correo", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token JWT generado exitosamente con datos de usuario y rol" },
+          "401": { "description": "Credenciales inválidas" }
+        }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "summary": "Consultar catálogo de productos (CU2 / HU-04)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "categoria", "in": "query", "schema": { "type": "string" } },
+          { "name": "busqueda", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 50 } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paginada de productos de la base relacional PostgreSQL" }
+        }
+      },
+      "post": {
+        "summary": "Crear nuevo producto (Solo Administrador)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Producto creado" },
+          "403": { "description": "Acceso denegado si no es Administrador" }
+        }
+      }
+    },
+    "/api/ventas": {
+      "post": {
+        "summary": "Registrar una venta con descuento de inventario y compensación (CU4 / HU-06)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Venta registrada con éxito en MongoDB y stock descontado en PostgreSQL" },
+          "400": { "description": "Stock insuficiente o datos inválidos" }
+        }
+      },
+      "get": {
+        "summary": "Listar ventas históricas",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Listado de ventas" }
+        }
+      }
+    },
+    "/api/reportes/ventas/pdf": {
+      "get": {
+        "summary": "Descargar reporte formal en PDF con logotipo institucional (CU5 / HU-10)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Documento PDF generado por ms-reportes (Python/ReportLab)" }
+        }
+      }
+    },
+    "/api/reportes/ventas/excel": {
+      "get": {
+        "summary": "Descargar reporte de ventas en Excel (CU5 / HU-10)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Libro Excel .xlsx generado con openpyxl" }
+        }
+      }
+    },
+    "/api/ia/chat": {
+      "post": {
+        "summary": "Chat con el Asistente Virtual IA (Gemini con Function Calling) (CU6 / HU-11)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Respuesta en lenguaje natural con datos de existencias y venta cruzada" }
+        }
+      }
+    },
+    "/api/ia/prediccion-demanda": {
+      "get": {
+        "summary": "Obtener predicción de demanda a 4 semanas, alertas de stock y reglas de asociación (CU7 / HU-13)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Métricas calculadas por scikit-learn y pandas" }
+        }
+      }
+    }
+  }
+}

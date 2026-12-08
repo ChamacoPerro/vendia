@@ -1,0 +1,126 @@
+version: '3.8'
+
+services:
+  # Base de Datos Relacional: PostgreSQL (equivalente a Supabase local)
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: vendia_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: vendia_password_2026
+      POSTGRES_DB: vendia_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/postgresql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./database/postgresql/seed_200_productos.sql:/docker-entrypoint-initdb.d/02_seed.sql
+
+  # Base de Datos NoSQL: MongoDB (equivalente a MongoDB Atlas local)
+  mongo_db:
+    image: mongo:7.0
+    container_name: vendia_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: vendia_gateway
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      JWT_SECRET: vendia_super_secret_jwt_key_2026_up_pachuca_awos
+      MS_USUARIOS_URL: http://ms-usuarios:3001
+      MS_PRODUCTOS_URL: http://ms-productos:3002
+      MS_VENTAS_URL: http://ms-ventas:3003
+      MS_REPORTES_URL: http://ms-reportes:8001
+      MS_IA_URL: http://ms-ia:8002
+    depends_on:
+      - ms-usuarios
+      - ms-productos
+      - ms-ventas
+
+  # Microservicio ms-usuarios
+  ms-usuarios:
+    build:
+      context: ./backend/ms-usuarios
+      dockerfile: Dockerfile
+    container_name: vendia_ms_usuarios
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      MONGODB_URI: mongodb://mongo_db:27017/vendia_db
+      JWT_SECRET: vendia_super_secret_jwt_key_2026_up_pachuca_awos
+    depends_on:
+      - mongo_db
+
+  # Microservicio ms-productos
+  ms-productos:
+    build:
+      context: ./backend/ms-productos
+      dockerfile: Dockerfile
+    container_name: vendia_ms_productos
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://postgres:vendia_password_2026@postgres_db:5432/vendia_db
+    depends_on:
+      - postgres_db
+
+  # Microservicio ms-ventas
+  ms-ventas:
+    build:
+      context: ./backend/ms-ventas
+      dockerfile: Dockerfile
+    container_name: vendia_ms_ventas
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      MONGODB_URI: mongodb://mongo_db:27017/vendia_db
+      MS_PRODUCTOS_URL: http://ms-productos:3002
+      FRANKFURTER_API_URL: https://api.frankfurter.app/latest
+    depends_on:
+      - mongo_db
+      - ms-productos
+
+  # Microservicio ms-reportes (Python FastAPI)
+  ms-reportes:
+    build:
+      context: ./backend/ms-reportes
+      dockerfile: Dockerfile
+    container_name: vendia_ms_reportes
+    ports:
+      - "8001:8001"
+    environment:
+      PORT: 8001
+      HOST: 0.0.0.0
+      MS_VENTAS_URL: http://ms-ventas:3003
+      MS_PRODUCTOS_URL: http://ms-productos:3002
+
+  # Microservicio ms-ia (Python FastAPI)
+  ms-ia:
+    build:
+      context: ./backend/ms-ia
+      dockerfile: Dockerfile
+    container_name: vendia_ms_ia
+    ports:
+      - "8002:8002"
+    environment:
+      PORT: 8002
+      HOST: 0.0.0.0
+      MS_VENTAS_URL: http://ms-ventas:3003
+      MS_PRODUCTOS_URL: http://ms-productos:3002
+      GEMINI_API_KEY: ""
+
+volumes:
+  pgdata:
+  mongodata:

@@ -1,0 +1,145 @@
+# =============================================================================
+# VendIA: Configuración de Despliegue en la Nube (Render Blueprint)
+# NOTA: Para cumplir Criterio 5 (2 hosting cloud distintos), despliega al menos
+# 1 servicio (ej. ms-reportes con su Dockerfile o client-web) en un segundo
+# proveedor (Railway / Koyeb / Vercel), y actualiza la URL correspondiente.
+# =============================================================================
+services:
+  # 1. API Gateway (Node.js)
+  - type: web
+    name: vendia-api-gateway
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: backend/api-gateway
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: JWT_SECRET
+        value: vendia_super_secret_jwt_key_2026_up_pachuca_awos
+      - key: MS_USUARIOS_URL
+        fromService:
+          type: web
+          name: vendia-ms-usuarios
+          property: host
+      - key: MS_PRODUCTOS_URL
+        fromService:
+          type: web
+          name: vendia-ms-productos
+          property: host
+      - key: MS_VENTAS_URL
+        fromService:
+          type: web
+          name: vendia-ms-ventas
+          property: host
+      - key: MS_REPORTES_URL
+        fromService:
+          type: web
+          name: vendia-ms-reportes
+          property: host
+      - key: MS_IA_URL
+        fromService:
+          type: web
+          name: vendia-ms-ia
+          property: host
+
+  # 2. ms-usuarios (Node.js + MongoDB Atlas)
+  - type: web
+    name: vendia-ms-usuarios
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: backend/ms-usuarios
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: JWT_SECRET
+        value: vendia_super_secret_jwt_key_2026_up_pachuca_awos
+      - key: MONGODB_URI
+        sync: false
+
+  # 3. ms-productos (Node.js + Supabase PostgreSQL)
+  - type: web
+    name: vendia-ms-productos
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: backend/ms-productos
+    envVars:
+      - key: PORT
+        value: 3002
+      - key: DATABASE_URL
+        sync: false
+
+  # 4. ms-ventas (Node.js + MongoDB Atlas + Frankfurter API)
+  - type: web
+    name: vendia-ms-ventas
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: backend/ms-ventas
+    envVars:
+      - key: PORT
+        value: 3003
+      - key: MONGODB_URI
+        sync: false
+      - key: MS_PRODUCTOS_URL
+        fromService:
+          type: web
+          name: vendia-ms-productos
+          property: host
+
+  # 5. ms-reportes (Python FastAPI + ReportLab PDF + OpenPyXL Excel + Open-Meteo)
+  - type: web
+    name: vendia-ms-reportes
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    rootDir: backend/ms-reportes
+    envVars:
+      - key: PORT
+        value: 8001
+      - key: MS_VENTAS_URL
+        fromService:
+          type: web
+          name: vendia-ms-ventas
+          property: host
+      - key: MS_PRODUCTOS_URL
+        fromService:
+          type: web
+          name: vendia-ms-productos
+          property: host
+
+  # 6. ms-ia (Node.js RAG + Servicio al Cliente + Google Gemini + Predictivo)
+  - type: web
+    name: vendia-ms-ia
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: backend/ms-ia
+    envVars:
+      - key: PORT
+        value: 8002
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: MS_PRODUCTOS_URL
+        fromService:
+          type: web
+          name: vendia-ms-productos
+          property: host
+      - key: MS_VENTAS_URL
+        fromService:
+          type: web
+          name: vendia-ms-ventas
+          property: host
+      - key: MS_REPORTES_URL
+        fromService:
+          type: web
+          name: vendia-ms-reportes
+          property: host

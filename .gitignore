@@ -1,0 +1,22 @@
+# Dependencias y entornos virtuales
+node_modules/
+**/node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.dart_tool/
+frontend/client-mobile/build/
+frontend/client-web/dist/
+
+# Variables de entorno sensibles (NUNCA subir claves reales a GitHub)
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
