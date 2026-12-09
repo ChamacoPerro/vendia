@@ -163,7 +163,7 @@ export default function ChatAssistant() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-3 right-3 left-3 sm:left-auto sm:bottom-6 sm:right-6 z-50 flex justify-end">
       {/* Botón flotante para abrir el chat */}
       {!isOpen && (
         <button
@@ -181,7 +181,7 @@ export default function ChatAssistant() {
 
       {/* Ventana de Chat */}
       {isOpen && (
-        <div className="w-96 sm:w-[440px] h-[580px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div className="w-full sm:w-[440px] h-[78vh] max-h-[580px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
           
           {/* Header del Chat */}
           <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-900 text-white p-3.5 flex items-center justify-between shadow-sm">
@@ -228,7 +228,7 @@ export default function ChatAssistant() {
                       : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
                   }`}
                 >
-                  <div className="text-slate-800">
+                  <div className={m.sender === 'user' ? 'text-white' : 'text-slate-800'}>
                     {m.sender === 'user' ? m.text : renderFormattedText(m.text)}
                   </div>
 
