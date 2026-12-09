@@ -35,7 +35,7 @@ function forwardRequest(targetBaseUrl, pathPrefix = '') {
         params: req.query,
         headers: headers,
         responseType: isBinary ? 'arraybuffer' : 'json',
-        timeout: 25000,
+        timeout: 60000,
         validateStatus: () => true // No lanzar excepción para manejar códigos 4xx y 5xx fielmente
       });
 

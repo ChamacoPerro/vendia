@@ -21,7 +21,8 @@ const normalizeServiceUrl = (u, fallback) => {
   const val = (u || fallback || '').trim().replace(/\/+$/, '');
   if (!val) return fallback;
   if (/^https?:\/\//i.test(val)) return val;
-  return val.split(':')[0].includes('.') ? `https://${val}` : `http://${val}`;
+  const hostOnly = val.split(':')[0];
+  return hostOnly.includes('.') ? `https://${val}` : `https://${hostOnly}.onrender.com`;
 };
 
 const PORT = process.env.PORT || 8002;

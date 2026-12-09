@@ -4,9 +4,10 @@ const { getExchangeRates } = require('../services/currencyService');
 const { isConnected, memorySales } = require('../db/connection');
 
 const rawProdUrl = (process.env.MS_PRODUCTOS_URL || 'http://localhost:3002').trim().replace(/\/+$/, '');
+const rawProdHost = rawProdUrl.split(':')[0];
 const MS_PRODUCTOS_URL = /^https?:\/\//i.test(rawProdUrl)
   ? rawProdUrl
-  : (rawProdUrl.split(':')[0].includes('.') ? `https://${rawProdUrl}` : `http://${rawProdUrl}`);
+  : (rawProdHost.includes('.') ? `https://${rawProdUrl}` : `https://${rawProdHost}.onrender.com`);
 
 // -----------------------------------------------------------------------------
 // FLUJO CRÍTICO: REGISTRAR UNA VENTA CON ORQUESTACIÓN Y COMPENSACIÓN (Page 5, 3.4)
@@ -75,7 +76,7 @@ exports.crearVenta = async (req, res) => {
       items: processedItems.map(i => ({ productoId: i.productoId, cantidad: i.cantidad })),
       venta_ref: folio,
       usuario_ref: vendedorNombre
-    }, { timeout: 8000 });
+    }, { timeout: 45000 });
 
     if (respDescuento.status === 200) {
       deduccionExitosa = true;
@@ -140,7 +141,7 @@ exports.crearVenta = async (req, res) => {
           items: processedItems.map(i => ({ productoId: i.productoId, cantidad: i.cantidad })),
           venta_ref: folio,
           motivo: `Compensación automática por fallo en MongoDB: ${errGuardado.message}`
-        }, { timeout: 8000 });
+        }, { timeout: 45000 });
         console.log(`[ms-ventas] Compensación completada con éxito para ${folio}`);
       } catch (errCompensacion) {
         console.error(`[ms-ventas] ERROR GRAVE: Falló la compensación para ${folio}:`, errCompensacion.message);

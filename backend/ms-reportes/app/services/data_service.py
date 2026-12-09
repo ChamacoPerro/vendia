@@ -9,7 +9,8 @@ def _norm_url(raw: str, default: str) -> str:
     val = (raw or default).strip().rstrip("/")
     if val.startswith(("http://", "https://")):
         return val
-    return f"https://{val}" if "." in val.split(":")[0] else f"http://{val}"
+    host_only = val.split(":")[0]
+    return f"https://{val}" if "." in host_only else f"https://{host_only}.onrender.com"
 
 MS_VENTAS_URL = _norm_url(os.getenv("MS_VENTAS_URL", ""), "http://localhost:3003")
 MS_PRODUCTOS_URL = _norm_url(os.getenv("MS_PRODUCTOS_URL", ""), "http://localhost:3002")

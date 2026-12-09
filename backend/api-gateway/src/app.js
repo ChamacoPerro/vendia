@@ -47,13 +47,13 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customSiteTitle: 'VendIA API Gateway Documentation'
 }));
 
-// URLs de microservicios desde variables de entorno (soporta hostport interno Render "http://" o dominio público "https://")
+// URLs de microservicios desde variables de entorno (soporta slug interno de Render "https://<slug>.onrender.com" o URL completa)
 const normalizeUrl = (u, fallback) => {
   const val = (u || fallback || '').trim().replace(/\/+$/, '');
   if (!val) return fallback;
   if (/^https?:\/\//i.test(val)) return val;
   const hostOnly = val.split(':')[0];
-  return hostOnly.includes('.') ? `https://${val}` : `http://${val}`;
+  return hostOnly.includes('.') ? `https://${val}` : `https://${hostOnly}.onrender.com`;
 };
 const MS_USUARIOS = normalizeUrl(process.env.MS_USUARIOS_URL, 'http://localhost:3001');
 const MS_PRODUCTOS = normalizeUrl(process.env.MS_PRODUCTOS_URL, 'http://localhost:3002');
