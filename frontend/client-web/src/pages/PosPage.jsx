@@ -384,7 +384,7 @@ export default function PosPage() {
         {/* ========================================================================= */}
         {/* PANEL DERECHO: Carrito de Venta y Cobro (4 cols) */}
         {/* ========================================================================= */}
-        <div className="lg:col-span-4">
+        <div id="vendia-mobile-cart" className="lg:col-span-4 scroll-mt-24">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-5 sticky top-24">
             
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -522,6 +522,21 @@ export default function PosPage() {
         </div>
 
       </div>
+
+      {/* Botón flotante de Carrito SOLO para pantallas móviles/tablet (no modifica la web de PC) */}
+      <button
+        type="button"
+        onClick={() => document.getElementById('vendia-mobile-cart')?.scrollIntoView({ behavior: 'smooth' })}
+        className="lg:hidden fixed bottom-3 left-3 z-40 flex items-center gap-2 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-2xl border border-slate-700 active:scale-95 transition-all text-xs font-bold"
+      >
+        <ShoppingCart className="w-4 h-4 text-teal-400" />
+        <span>Carrito ({cart.length})</span>
+        {cart.length > 0 && (
+          <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold">
+            {displayTotal()}
+          </span>
+        )}
+      </button>
 
     </div>
   );
