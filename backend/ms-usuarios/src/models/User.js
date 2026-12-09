@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema({
   rolNombre: {
     type: String,
     required: true,
-    enum: ['Administrador', 'Vendedor', 'Consultor']
+    enum: ['Administrador', 'Vendedor', 'Consultor', 'Comprador']
   },
   activo: {
     type: Boolean,

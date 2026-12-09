@@ -31,7 +31,7 @@ export default function App() {
   }
 
   // Ajustar tab inicial según rol si el usuario no tiene acceso a 'pos'
-  const effectiveTab = (!hasRole('Administrador', 'Vendedor') && activeTab === 'pos')
+  const effectiveTab = (!hasRole('Administrador', 'Vendedor', 'Comprador') && activeTab === 'pos')
     ? 'catalog'
     : activeTab;
 
@@ -40,15 +40,15 @@ export default function App() {
       <Navbar activeTab={effectiveTab} setActiveTab={setActiveTab} />
 
       <main className="flex-1">
-        {effectiveTab === 'pos' && hasRole('Administrador', 'Vendedor') && <PosPage />}
+        {effectiveTab === 'pos' && hasRole('Administrador', 'Vendedor', 'Comprador') && <PosPage />}
         {effectiveTab === 'catalog' && <CatalogPage />}
         {effectiveTab === 'reports' && <ReportsPage />}
         {effectiveTab === 'ai' && hasRole('Administrador', 'Consultor') && <AiPredictivePage />}
         {effectiveTab === 'users' && hasRole('Administrador') && <UsersPage />}
       </main>
 
-      {/* Asistente Virtual Flotante para Vendedores y Administradores */}
-      {hasRole('Administrador', 'Vendedor') && <ChatAssistant />}
+      {/* Asistente Virtual Flotante para Compradores, Vendedores y Administradores */}
+      {hasRole('Administrador', 'Vendedor', 'Comprador') && <ChatAssistant />}
     </div>
   );
 }

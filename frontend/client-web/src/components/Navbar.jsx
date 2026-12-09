@@ -15,8 +15,8 @@ export default function Navbar({ activeTab, setActiveTab }) {
   const { user, logout, hasRole } = useAuth();
 
   const navItems = [
-    { id: 'pos', label: 'Punto de Venta', icon: ShoppingCart, roles: ['Administrador', 'Vendedor'] },
-    { id: 'catalog', label: 'Catálogo e Inventario', icon: Package, roles: ['Administrador', 'Vendedor', 'Consultor'] },
+    { id: 'pos', label: user?.rol === 'Comprador' ? 'Tienda / Comprar' : 'Punto de Venta', icon: ShoppingCart, roles: ['Administrador', 'Vendedor', 'Comprador'] },
+    { id: 'catalog', label: 'Catálogo e Inventario', icon: Package, roles: ['Administrador', 'Vendedor', 'Consultor', 'Comprador'] },
     { id: 'reports', label: 'Reportes y Clima', icon: BarChart3, roles: ['Administrador', 'Consultor', 'Vendedor'] },
     { id: 'ai', label: 'IA Predictiva', icon: BrainCircuit, roles: ['Administrador', 'Consultor'] },
     { id: 'users', label: 'Usuarios y Roles', icon: Users, roles: ['Administrador'] },

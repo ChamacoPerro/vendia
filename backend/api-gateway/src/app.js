@@ -118,12 +118,12 @@ app.use('/api/roles', authenticateToken, authorizeRoles('Administrador'), forwar
 // - GET: Todos los roles autenticados (Admin, Vendedor, Consultor)
 // - POST / PUT / DELETE: Solo Administrador
 // -----------------------------------------------------------------------------
-app.get('/api/productos*', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Consultor'), forwardRequest(MS_PRODUCTOS, '/api'));
+app.get('/api/productos*', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Consultor', 'Comprador'), forwardRequest(MS_PRODUCTOS, '/api'));
 app.post('/api/productos*', authenticateToken, authorizeRoles('Administrador'), forwardRequest(MS_PRODUCTOS, '/api'));
 app.put('/api/productos*', authenticateToken, authorizeRoles('Administrador'), forwardRequest(MS_PRODUCTOS, '/api'));
 app.delete('/api/productos*', authenticateToken, authorizeRoles('Administrador'), forwardRequest(MS_PRODUCTOS, '/api'));
 
-app.use('/api/categorias', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Consultor'), forwardRequest(MS_PRODUCTOS, '/api'));
+app.use('/api/categorias', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Consultor', 'Comprador'), forwardRequest(MS_PRODUCTOS, '/api'));
 app.use('/api/proveedores', authenticateToken, authorizeRoles('Administrador'), forwardRequest(MS_PRODUCTOS, '/api'));
 app.use('/api/movimientos', authenticateToken, authorizeRoles('Administrador'), forwardRequest(MS_PRODUCTOS, '/api'));
 
@@ -132,8 +132,8 @@ app.use('/api/movimientos', authenticateToken, authorizeRoles('Administrador'), 
 // - POST: Administrador y Vendedor (Consultor no puede registrar ventas)
 // - GET: Administrador, Vendedor y Consultor
 // -----------------------------------------------------------------------------
-app.post('/api/ventas*', authenticateToken, authorizeRoles('Administrador', 'Vendedor'), forwardRequest(MS_VENTAS, '/api'));
-app.get('/api/ventas*', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Consultor'), forwardRequest(MS_VENTAS, '/api'));
+app.post('/api/ventas*', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Comprador'), forwardRequest(MS_VENTAS, '/api'));
+app.get('/api/ventas*', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Consultor', 'Comprador'), forwardRequest(MS_VENTAS, '/api'));
 app.use('/api/divisas', authenticateToken, forwardRequest(MS_VENTAS, '/api'));
 
 // -----------------------------------------------------------------------------
@@ -148,10 +148,10 @@ app.use('/api/reportes', authenticateToken, authorizeRoles('Administrador', 'Con
 // - Asistente virtual (Chatbot con function calling) (CU6 / HU-11): Admin y Vendedor
 // - Agente predictivo / analítico (CU7 / HU-13): Admin y Consultor
 // -----------------------------------------------------------------------------
-app.post('/api/ia/chat', authenticateToken, authorizeRoles('Administrador', 'Vendedor'), forwardRequest(MS_IA, '/api'));
+app.post('/api/ia/chat', authenticateToken, authorizeRoles('Administrador', 'Vendedor', 'Comprador'), forwardRequest(MS_IA, '/api'));
 app.get('/api/ia/prediccion-demanda', authenticateToken, authorizeRoles('Administrador', 'Consultor'), forwardRequest(MS_IA, '/api'));
 app.get('/api/ia/resumen-ejecutivo', authenticateToken, authorizeRoles('Administrador', 'Consultor'), forwardRequest(MS_IA, '/api'));
-app.use('/api/ia', authenticateToken, authorizeRoles('Administrador', 'Consultor', 'Vendedor'), forwardRequest(MS_IA, '/api'));
+app.use('/api/ia', authenticateToken, authorizeRoles('Administrador', 'Consultor', 'Vendedor', 'Comprador'), forwardRequest(MS_IA, '/api'));
 
 // -----------------------------------------------------------------------------
 // Manejador de rutas no encontradas (404)

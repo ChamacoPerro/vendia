@@ -53,6 +53,17 @@ export function AuthProvider({ children }) {
     return usuario;
   };
 
+  const register = async (nombre, correo, password) => {
+    const res = await api.auth.register({ nombre, correo, password, rolNombre: 'Comprador' });
+    const { token, usuario } = res.data;
+    if (token) {
+      localStorage.setItem('vendia_token', token);
+      localStorage.setItem('vendia_user', JSON.stringify(usuario));
+      setUser(usuario);
+    }
+    return usuario;
+  };
+
   const logout = () => {
     localStorage.removeItem('vendia_token');
     localStorage.removeItem('vendia_user');
@@ -65,7 +76,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, hasRole }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, hasRole }}>
       {children}
     </AuthContext.Provider>
   );

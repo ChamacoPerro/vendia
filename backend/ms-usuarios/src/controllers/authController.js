@@ -76,19 +76,19 @@ exports.login = async (req, res) => {
 
 exports.register = async (req, res) => {
   try {
-    const { nombre, correo, password, rolNombre } = req.body;
+    const { nombre, correo, password, rolNombre = 'Comprador' } = req.body;
 
-    if (!nombre || !correo || !password || !rolNombre) {
+    if (!nombre || !correo || !password) {
       return res.status(400).json({
         error: 'Datos incompletos',
-        mensaje: 'Campos obligatorios: nombre, correo, password, rolNombre'
+        mensaje: 'Campos obligatorios: nombre, correo, password'
       });
     }
 
     const cleanEmail = correo.trim().toLowerCase();
 
     // Validar rol válido
-    const validRoles = ['Administrador', 'Vendedor', 'Consultor'];
+    const validRoles = ['Administrador', 'Vendedor', 'Consultor', 'Comprador'];
     if (!validRoles.includes(rolNombre)) {
       return res.status(400).json({
         error: 'Rol no válido',
@@ -117,8 +117,16 @@ exports.register = async (req, res) => {
 
       await newUser.save();
 
+      const regToken = jwt.sign({
+        id: String(newUser._id),
+        correo: newUser.correo,
+        nombre: newUser.nombre,
+        rol: newUser.rolNombre
+      }, JWT_SECRET, { expiresIn: '8h' });
+
       return res.status(201).json({
         mensaje: 'Usuario registrado exitosamente',
+        token: regToken,
         usuario: {
           id: String(newUser._id),
           nombre: newUser.nombre,
@@ -149,8 +157,16 @@ exports.register = async (req, res) => {
 
       memoryStore.usuarios.push(newUser);
 
+      const regToken = jwt.sign({
+        id: String(newUser._id),
+        correo: newUser.correo,
+        nombre: newUser.nombre,
+        rol: newUser.rolNombre
+      }, JWT_SECRET, { expiresIn: '8h' });
+
       return res.status(201).json({
         mensaje: 'Usuario registrado exitosamente (resiliente)',
+        token: regToken,
         usuario: {
           id: newUser._id,
           nombre: newUser.nombre,

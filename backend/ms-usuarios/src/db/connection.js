@@ -23,6 +23,12 @@ const memoryStore = {
       nombre: "Consultor",
       descripcion: "Acceso de lectura a catálogos, reportes analíticos y predicciones",
       permisos: ["productos:leer", "ventas:leer", "reportes:avanzados", "ia:predicciones_lectura"]
+    },
+    {
+      _id: "673900000000000000000004",
+      nombre: "Comprador",
+      descripcion: "Cliente final: consulta de catálogo, compras y asistente virtual",
+      permisos: ["productos:leer", "ventas:crear", "ia:chat"]
     }
   ],
   usuarios: []

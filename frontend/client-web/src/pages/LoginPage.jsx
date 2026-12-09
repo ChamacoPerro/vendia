@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Lock, Mail, ArrowRight, Loader2 } from 'lucide-react';
+import { Sparkles, Lock, Mail, User, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, register } = useAuth();
+  const [isRegisterMode, setIsRegisterMode] = useState(false);
+  const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -14,9 +16,13 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await login(correo, password);
+      if (isRegisterMode) {
+        await register(nombre, correo, password);
+      } else {
+        await login(correo, password);
+      }
     } catch (err) {
-      const msg = err.response?.data?.mensaje || err.response?.data?.error || 'Error al iniciar sesión';
+      const msg = err.response?.data?.mensaje || err.response?.data?.error || (isRegisterMode ? 'Error al crear la cuenta' : 'Error al iniciar sesión');
       setError(msg);
     } finally {
       setLoading(false);
@@ -45,10 +51,37 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Tarjeta de Login */}
+        {/* Tarjeta de Login / Registro */}
         <div className="bg-slate-800/90 backdrop-blur-xl border border-slate-700/80 rounded-3xl p-7 shadow-2xl">
-          <h2 className="text-lg font-bold text-white mb-1">Iniciar Sesión</h2>
-          <p className="text-xs text-slate-400 mb-6">Accede a tu cuenta según tu rol asignado</p>
+          <div className="flex bg-slate-900/90 p-1 rounded-xl border border-slate-700/80 mb-5">
+            <button
+              type="button"
+              onClick={() => { setIsRegisterMode(false); setError(''); }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                !isRegisterMode ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Iniciar Sesión
+            </button>
+            <button
+              type="button"
+              onClick={() => { setIsRegisterMode(true); setError(''); }}
+              className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                isRegisterMode ? 'bg-teal-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Crear Cuenta (Comprador)
+            </button>
+          </div>
+
+          <h2 className="text-lg font-bold text-white mb-1">
+            {isRegisterMode ? 'Registro de Comprador' : 'Iniciar Sesión'}
+          </h2>
+          <p className="text-xs text-slate-400 mb-5">
+            {isRegisterMode
+              ? 'Crea tu cuenta gratis para explorar productos, comprar y usar el chat IA'
+              : 'Accede a tu cuenta según tu rol asignado'}
+          </p>
 
           {error && (
             <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
@@ -57,6 +90,23 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {isRegisterMode && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">Nombre Completo</label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    required
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="Ej. María González"
+                    className="w-full bg-slate-900/80 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500"
+                  />
+                </div>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">Correo Electrónico</label>
               <div className="relative">
@@ -95,11 +145,11 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Validando credenciales...
+                  {isRegisterMode ? 'Creando tu cuenta...' : 'Validando credenciales...'}
                 </>
               ) : (
                 <>
-                  Ingresar al Sistema
+                  {isRegisterMode ? 'Crear Cuenta y Entrar' : 'Ingresar al Sistema'}
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
