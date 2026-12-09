@@ -22,27 +22,27 @@ services:
         fromService:
           type: web
           name: vendia-ms-usuarios
-          property: host
+          property: hostport
       - key: MS_PRODUCTOS_URL
         fromService:
           type: web
           name: vendia-ms-productos
-          property: host
+          property: hostport
       - key: MS_VENTAS_URL
         fromService:
           type: web
           name: vendia-ms-ventas
-          property: host
+          property: hostport
       - key: MS_REPORTES_URL
         fromService:
           type: web
           name: vendia-ms-reportes
-          property: host
+          property: hostport
       - key: MS_IA_URL
         fromService:
           type: web
           name: vendia-ms-ia
-          property: host
+          property: hostport
 
   # 2. ms-usuarios (Node.js + MongoDB Atlas)
   - type: web
@@ -91,7 +91,7 @@ services:
         fromService:
           type: web
           name: vendia-ms-productos
-          property: host
+          property: hostport
 
   # 5. ms-reportes (Python FastAPI + ReportLab PDF + OpenPyXL Excel + Open-Meteo)
   - type: web
@@ -108,12 +108,12 @@ services:
         fromService:
           type: web
           name: vendia-ms-ventas
-          property: host
+          property: hostport
       - key: MS_PRODUCTOS_URL
         fromService:
           type: web
           name: vendia-ms-productos
-          property: host
+          property: hostport
 
   # 6. ms-ia (Node.js RAG + Servicio al Cliente + Google Gemini + Predictivo)
   - type: web
@@ -132,14 +132,14 @@ services:
         fromService:
           type: web
           name: vendia-ms-productos
-          property: host
+          property: hostport
       - key: MS_VENTAS_URL
         fromService:
           type: web
           name: vendia-ms-ventas
-          property: host
+          property: hostport
       - key: MS_REPORTES_URL
         fromService:
           type: web
           name: vendia-ms-reportes
-          property: host
+          property: hostport

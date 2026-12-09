@@ -4,7 +4,9 @@ const { getExchangeRates } = require('../services/currencyService');
 const { isConnected, memorySales } = require('../db/connection');
 
 const rawProdUrl = (process.env.MS_PRODUCTOS_URL || 'http://localhost:3002').trim().replace(/\/+$/, '');
-const MS_PRODUCTOS_URL = /^https?:\/\//i.test(rawProdUrl) ? rawProdUrl : `https://${rawProdUrl}`;
+const MS_PRODUCTOS_URL = /^https?:\/\//i.test(rawProdUrl)
+  ? rawProdUrl
+  : (rawProdUrl.split(':')[0].includes('.') ? `https://${rawProdUrl}` : `http://${rawProdUrl}`);
 
 // -----------------------------------------------------------------------------
 // FLUJO CRÍTICO: REGISTRAR UNA VENTA CON ORQUESTACIÓN Y COMPENSACIÓN (Page 5, 3.4)
